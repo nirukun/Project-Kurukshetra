@@ -2,6 +2,18 @@
 #include "headers/error.h"
 #include "headers/log.h"
 
+void Window::framebuffer_size_callback(GLFWwindow* win, int new_width, int new_height)
+{
+    auto* self = static_cast<Window*>(glfwGetWindowUserPointer(win));
+    if (self != nullptr)
+    {
+        self->width = new_width;
+        self->height = new_height;
+        self->resized = true;
+    }
+    glViewport(0, 0, new_width, new_height);
+}
+
 Window::Window(int width, int height, const char* name, int major, int minor)
     : name(name), major(major), minor(minor), height(height), width(width)
 {
@@ -21,6 +33,8 @@ Window::Window(int width, int height, const char* name, int major, int minor)
 
     gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress));
     glViewport(0, 0, width, height);
+    glfwSetWindowUserPointer(myWindow, this);
+    glfwSetFramebufferSizeCallback(myWindow, framebuffer_size_callback);
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -33,6 +47,12 @@ Window::Window(int width, int height, const char* name, int major, int minor)
 
 Window::~Window()
 {
+    if (myWindow != nullptr)
+    {
+        ImGui_ImplOpenGL3_Shutdown();
+        ImGui_ImplGlfw_Shutdown();
+        ImGui::DestroyContext();
+    }
     glfwTerminate();
 }
 

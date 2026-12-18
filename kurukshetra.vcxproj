@@ -38,6 +38,7 @@
     <ClCompile Include="renderer.cpp" />
     <ClCompile Include="texture.cpp" />
     <ClCompile Include="ibo.cpp" />
+    <ClCompile Include="input.cpp" />
     <ClCompile Include="shader.cpp" />
     <ClCompile Include="vao.cpp" />
     <ClCompile Include="vbo.cpp" />
@@ -407,9 +408,11 @@
     <ClInclude Include="headers\camera.h" />
     <ClInclude Include="headers\error.h" />
     <ClInclude Include="headers\ibo.h" />
+    <ClInclude Include="headers\input.h" />
     <ClInclude Include="headers\log.h" />
     <ClInclude Include="headers\shader.h" />
     <ClInclude Include="headers\texture.h" />
+    <ClInclude Include="headers\time.h" />
     <ClInclude Include="headers\vao.h" />
     <ClInclude Include="headers\vbo.h" />
     <ClInclude Include="headers\video.h" />
