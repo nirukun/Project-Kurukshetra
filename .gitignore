@@ -361,3 +361,24 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Runtime / local state
+imgui.ini
+
+# Non-engine / scratch / schedule files
+recyclebin/
+schedule/*.docx
+to be tested/
+
+# Local tooling and AI assistant files
+.claude/
+CLAUDE.md
+*.claude*
+.claude-*
+OPTIMIZED_PROMPT.md
+.cursor/
+.cursorrules
+.windsurf/
+.gemini/
+.antigravity/
+AGENTS.md
