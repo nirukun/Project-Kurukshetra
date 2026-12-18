@@ -8,6 +8,7 @@
 namespace
 {
     constexpr int ParsePollIntervalMs = 5;
+    constexpr int MaxParsePollAttempts = 600;
     constexpr int RgbaBytesPerPixel = 4;
 } // namespace
 
@@ -15,7 +16,7 @@ bool VideoPlayer::wait_until_done()
 {
     bool done = false;
 
-    while (!done)
+    for (int attempt = 0; attempt < MaxParsePollAttempts; attempt++)
     {
         const auto status = libvlc_media_get_parsed_status(m_media);
 
@@ -128,8 +129,14 @@ bool VideoPlayer::initialize()
     return true;
 }
 
-void VideoPlayer::load_media(const std::string& media_path)
+bool VideoPlayer::load_media(const std::string& media_path)
 {
+    if (m_instance == nullptr)
+    {
+        LOG_ERROR("VideoPlayer::load_media called before initialize()");
+        return false;
+    }
+
     if (m_media_player)
     {
         libvlc_media_player_stop(m_media_player);
@@ -147,22 +154,19 @@ void VideoPlayer::load_media(const std::string& media_path)
     if (!m_media)
     {
         LOG_ERROR("Failed to create libvlc media for: " << media_path);
-        MY_ASSERT(false);
-        return;
+        return false;
     }
 
     if (!extract_video_information())
     {
         LOG_ERROR("Failed to extract video information for: " << media_path);
-        MY_ASSERT(false);
-        return;
+        return false;
     }
 
     if (!read_video_metadata())
     {
         LOG_ERROR("Failed to read video metadata for: " << media_path);
-        MY_ASSERT(false);
-        return;
+        return false;
     }
 
     if (m_pixel_buffer)
@@ -179,8 +183,7 @@ void VideoPlayer::load_media(const std::string& media_path)
     if (!m_media_player)
     {
         LOG_ERROR("Failed to create libvlc media player");
-        MY_ASSERT(false);
-        return;
+        return false;
     }
 
     libvlc_video_set_callbacks(
@@ -196,6 +199,8 @@ void VideoPlayer::load_media(const std::string& media_path)
         static_cast<unsigned int>(m_video_width),
         static_cast<unsigned int>(m_video_height),
         static_cast<unsigned int>(m_video_width * RgbaBytesPerPixel));
+
+    return true;
 }
 
 bool VideoPlayer::play()

@@ -31,7 +31,7 @@ public:
     ~VideoPlayer();
 
     bool initialize();
-    void load_media(const std::string& media_path);
+    bool load_media(const std::string& media_path);
     bool play();
 
     unsigned char* get_video_buffer() const { return m_pixel_buffer; }

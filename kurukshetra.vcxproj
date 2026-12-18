@@ -652,6 +652,13 @@ gdi32.lib
 ;shell32.lib;</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(ProjectDir)dependencies\lib\vlc;$(ProjectDir)dependencies\lib</AdditionalLibraryDirectories>
     </Link>
+    <PostBuildEvent>
+      <Command>if exist "C:\Program Files\VideoLAN\VLC\libvlc.dll" (
+  xcopy /Y /D "C:\Program Files\VideoLAN\VLC\libvlc.dll" "$(OutDir)" &gt;nul
+  xcopy /Y /D "C:\Program Files\VideoLAN\VLC\libvlccore.dll" "$(OutDir)" &gt;nul
+  if not exist "$(OutDir)plugins\" xcopy /Y /E /I /Q "C:\Program Files\VideoLAN\VLC\plugins" "$(OutDir)plugins\" &gt;nul
+)</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -677,6 +684,13 @@ gdi32.lib
 ;shell32.lib;</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(ProjectDir)dependencies\lib\vlc;$(ProjectDir)dependencies\lib</AdditionalLibraryDirectories>
     </Link>
+    <PostBuildEvent>
+      <Command>if exist "C:\Program Files\VideoLAN\VLC\libvlc.dll" (
+  xcopy /Y /D "C:\Program Files\VideoLAN\VLC\libvlc.dll" "$(OutDir)" &gt;nul
+  xcopy /Y /D "C:\Program Files\VideoLAN\VLC\libvlccore.dll" "$(OutDir)" &gt;nul
+  if not exist "$(OutDir)plugins\" xcopy /Y /E /I /Q "C:\Program Files\VideoLAN\VLC\plugins" "$(OutDir)plugins\" &gt;nul
+)</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -700,6 +714,13 @@ user32.lib;
 gdi32.lib
 ;shell32.lib;</AdditionalDependencies>
     </Link>
+    <PostBuildEvent>
+      <Command>if exist "C:\Program Files\VideoLAN\VLC\libvlc.dll" (
+  xcopy /Y /D "C:\Program Files\VideoLAN\VLC\libvlc.dll" "$(OutDir)" &gt;nul
+  xcopy /Y /D "C:\Program Files\VideoLAN\VLC\libvlccore.dll" "$(OutDir)" &gt;nul
+  if not exist "$(OutDir)plugins\" xcopy /Y /E /I /Q "C:\Program Files\VideoLAN\VLC\plugins" "$(OutDir)plugins\" &gt;nul
+)</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -725,6 +746,13 @@ user32.lib;
 gdi32.lib
 ;shell32.lib;</AdditionalDependencies>
     </Link>
+    <PostBuildEvent>
+      <Command>if exist "C:\Program Files\VideoLAN\VLC\libvlc.dll" (
+  xcopy /Y /D "C:\Program Files\VideoLAN\VLC\libvlc.dll" "$(OutDir)" &gt;nul
+  xcopy /Y /D "C:\Program Files\VideoLAN\VLC\libvlccore.dll" "$(OutDir)" &gt;nul
+  if not exist "$(OutDir)plugins\" xcopy /Y /E /I /Q "C:\Program Files\VideoLAN\VLC\plugins" "$(OutDir)plugins\" &gt;nul
+)</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

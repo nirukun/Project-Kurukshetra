@@ -10,13 +10,21 @@ namespace kurukshetra
     int run_application(const ApplicationConfig& config)
     {
         VideoPlayer video_player;
-        const bool has_video = video_player.initialize();
+        bool has_video = video_player.initialize();
         if (has_video)
         {
-            video_player.load_media("resources/videos/video.mp4");
-            if (!video_player.play())
+            if (video_player.load_media("resources/videos/video.mp4"))
             {
-                LOG_WARN("Video playback could not be started");
+                if (!video_player.play())
+                {
+                    LOG_WARN("Video playback could not be started");
+                    has_video = false;
+                }
+            }
+            else
+            {
+                LOG_WARN("Video media could not be loaded; falling back to static background");
+                has_video = false;
             }
         }
 
