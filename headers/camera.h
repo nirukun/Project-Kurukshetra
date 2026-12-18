@@ -15,6 +15,7 @@ private:
 public:
     Camera(float width, float height);
 
+    void set_projection(float width, float height);
     void viewmatrix(glm::vec3 changed_camera_pos);
     glm::vec3 get_coordinates() const { return camera_position; }
     glm::mat4 view_projection_matrix() const { return view_projection; }

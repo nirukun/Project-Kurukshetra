@@ -82,5 +82,10 @@ void Animation::push(glm::vec2 indices)
 
 glm::vec4 Animation::get_current_frame() const
 {
+    if (frames.empty())
+    {
+        return { 0.0f, 0.0f, 1.0f, 1.0f };
+    }
+
     return frames[current_frame].get_coordinates();
 }
