@@ -39,7 +39,7 @@ namespace kurukshetra
         {
             (*stream) << " (" << file << ":" << line << ")";
         }
-        (*stream) << '\n';
+        (*stream) << std::endl;
     }
 } // namespace kurukshetra
 

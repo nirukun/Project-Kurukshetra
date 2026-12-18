@@ -10,6 +10,7 @@ namespace kurukshetra
     int run_application(const ApplicationConfig& config)
     {
         VideoPlayer video_player;
+        LOG_INFO("Initializing video player...");
         bool has_video = video_player.initialize();
         if (has_video)
         {
@@ -28,6 +29,7 @@ namespace kurukshetra
             }
         }
 
+        LOG_INFO("Initializing Renderer2D...");
         Renderer2D renderer(config.width, config.height, config.title.c_str());
         renderer.set_shader("resources/shaders/default.shader");
         const int bheem_slot = renderer.set_texture("resources/textures/ideal_bheem.png");
@@ -98,7 +100,8 @@ namespace kurukshetra
 
             if (config.single_frame_smoke_test)
             {
-                break;
+                LOG_INFO("Smoke test frame rendered successfully");
+                return 0;
             }
         }
 

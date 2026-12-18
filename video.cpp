@@ -3,6 +3,7 @@
 #include "headers/log.h"
 
 #include <chrono>
+#include <filesystem>
 #include <thread>
 
 namespace
@@ -150,7 +151,8 @@ bool VideoPlayer::load_media(const std::string& media_path)
         m_media = nullptr;
     }
 
-    m_media = libvlc_media_new_path(m_instance, media_path.c_str());
+    const std::string resolved_path = std::filesystem::absolute(media_path).make_preferred().string();
+    m_media = libvlc_media_new_path(m_instance, resolved_path.c_str());
     if (!m_media)
     {
         LOG_ERROR("Failed to create libvlc media for: " << media_path);
