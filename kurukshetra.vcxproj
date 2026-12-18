@@ -37,27 +37,12 @@
     <ClCompile Include="subtexture.cpp" />
     <ClCompile Include="renderer.cpp" />
     <ClCompile Include="texture.cpp" />
-    <ClCompile Include="IBO.cpp" />
+    <ClCompile Include="ibo.cpp" />
     <ClCompile Include="shader.cpp" />
-    <ClCompile Include="to be tested\background.h" />
-    <ClCompile Include="to be tested\Box.cpp" />
-    <ClCompile Include="to be tested\Box.h" />
-    <ClCompile Include="to be tested\Character.cpp" />
-    <ClCompile Include="to be tested\Character.h" />
-    <ClCompile Include="to be tested\Circle.cpp" />
-    <ClCompile Include="to be tested\Circle.h" />
-    <ClCompile Include="to be tested\circular character.cpp" />
-    <ClCompile Include="to be tested\InputHandling.cpp" />
-    <ClCompile Include="to be tested\InputHandling.h" />
-    <ClCompile Include="to be tested\moves.cpp" />
-    <ClCompile Include="to be tested\moves.h" />
-    <ClCompile Include="to be tested\physics.cpp" />
-    <ClCompile Include="to be tested\physics.h" />
-    <ClCompile Include="VAO.cpp" />
-    <ClCompile Include="VBO.cpp" />
+    <ClCompile Include="vao.cpp" />
+    <ClCompile Include="vbo.cpp" />
     <ClCompile Include="video.cpp" />
     <ClCompile Include="window.cpp" />
-    <ClCompile Include="stbimplementation.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="dependencies\includes\glad\glad.h" />
@@ -417,14 +402,16 @@
     <ClInclude Include="dependencies\includes\vlc\plugins\vlc_xml.h" />
     <ClInclude Include="dependencies\includes\vlc\vlc.h" />
     <ClInclude Include="headers\animation.h" />
+    <ClInclude Include="headers\application.h" />
     <ClInclude Include="headers\common.h" />
     <ClInclude Include="headers\camera.h" />
     <ClInclude Include="headers\error.h" />
-    <ClInclude Include="headers\IBO.h" />
+    <ClInclude Include="headers\ibo.h" />
+    <ClInclude Include="headers\log.h" />
     <ClInclude Include="headers\shader.h" />
     <ClInclude Include="headers\texture.h" />
-    <ClInclude Include="headers\VAO.h" />
-    <ClInclude Include="headers\VBO.h" />
+    <ClInclude Include="headers\vao.h" />
+    <ClInclude Include="headers\vbo.h" />
     <ClInclude Include="headers\video.h" />
     <ClInclude Include="headers\window.h" />
     <ClInclude Include="headers\renderer.h" />
@@ -572,10 +559,7 @@
     <None Include="dependencies\includes\glm\gtx\vector_angle.inl" />
     <None Include="dependencies\includes\glm\gtx\vector_query.inl" />
     <None Include="dependencies\includes\glm\gtx\wrap.inl" />
-    <None Include="resources\shaders\advance.shader" />
     <None Include="resources\shaders\default.shader" />
-    <None Include="resources\shaders\shader.shader" />
-    <None Include="schedule\PROJECT KURUKSHETRA ENGINE TEAM.docx" />
   </ItemGroup>
   <ItemGroup>
     <Library Include="dependencies\includes\GLFW\glfw3.lib" />
@@ -583,25 +567,9 @@
     <Library Include="dependencies\includes\GLFW\glfw3_mt.lib" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="resources\textures\background.png" />
-    <Image Include="resources\textures\bheem.jpg" />
-    <Image Include="resources\textures\cute ghost.jpg" />
     <Image Include="resources\textures\dur.png" />
-    <Image Include="resources\textures\duryodhan.png" />
-    <Image Include="resources\textures\duryodhanv1.jpeg" />
-    <Image Include="resources\textures\file_000000006a6071fabef6891e951e7cbb.png" />
-    <Image Include="resources\textures\good.png" />
     <Image Include="resources\textures\ideal_bheem.png" />
-    <Image Include="resources\textures\image (4).jpg" />
     <Image Include="resources\textures\kuruksetra backgrouknd v1.png" />
-    <Image Include="resources\textures\kurukshetra.png" />
-    <Image Include="resources\textures\kurukshetra1.png" />
-    <Image Include="resources\textures\realtest.png" />
-    <Image Include="resources\textures\Screenshot 2026-04-05 202910.png" />
-    <Image Include="resources\textures\slot0.png" />
-    <Image Include="resources\textures\sprite sheet.png" />
-    <Image Include="resources\textures\sprite-8-bit-animation-dreams-of-an-absolution-sprite-sheet-bb0009c2e460cf8a770dcb1dcfa84a7d.png" />
-    <Image Include="resources\textures\testimage.png" />
   </ItemGroup>
   <ItemGroup>
     <Media Include="resources\videos\video.mp4" />
@@ -612,7 +580,7 @@
     <ProjectGuid>{d7edab3c-46a7-4753-8935-a243324fff9d}</ProjectGuid>
     <RootNamespace>kurukshetra</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
-    <ProjectName>kurukshetra ongoing</ProjectName>
+    <ProjectName>kurukshetra</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
@@ -667,8 +635,7 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\lib;C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\includes</AdditionalIncludeDirectories>
-      <AdditionalUsingDirectories>C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\lib;C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\includes</AdditionalUsingDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)dependencies\includes;$(ProjectDir)dependencies\lib;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -693,8 +660,7 @@ gdi32.lib
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\lib;C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\includes</AdditionalIncludeDirectories>
-      <AdditionalUsingDirectories>C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\lib;C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\includes</AdditionalUsingDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)dependencies\includes;$(ProjectDir)dependencies\lib;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -715,10 +681,9 @@ gdi32.lib
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\lib;C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\includes</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)dependencies\includes;$(ProjectDir)dependencies\lib;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalUsingDirectories>C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\lib;C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\includes</AdditionalUsingDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -741,10 +706,9 @@ gdi32.lib
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\lib;C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\includes</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)dependencies\includes;$(ProjectDir)dependencies\lib;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalUsingDirectories>C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\lib;C:\Users\KALYANI01\Desktop\coder_bhai_zindabaad\gamedev_practice\kurukshetra\dependencies\includes</AdditionalUsingDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
