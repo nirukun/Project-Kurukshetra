@@ -1,7 +1,7 @@
 # Kurukshetra
 
 > **A 2D turn-based RPG and custom OpenGL 3.3 game engine inspired by the Mahabharata.**  
-> Built by **Team Pandavas** (Team ID: `145492`) for **Smart India Hackathon 2026** — Problem Statement `SIH26208` (*Student Innovation — Toys & Games / Software*).
+> Built by **Team Pandavas**.
 
 ## Overview
 
