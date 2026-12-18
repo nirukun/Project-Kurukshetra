@@ -1,16 +1,23 @@
 #include "headers/video.h"
+#include "headers/error.h"
+#include "headers/log.h"
 
-video_player::video_player()
+#include <chrono>
+#include <thread>
+
+namespace
 {
+    constexpr int ParsePollIntervalMs = 5;
+    constexpr int RgbaBytesPerPixel = 4;
+} // namespace
 
-}
-bool video_player::wait_until_done()
+bool VideoPlayer::wait_until_done()
 {
     bool done = false;
 
     while (!done)
     {
-        auto status = libvlc_media_get_parsed_status(m_media);
+        const auto status = libvlc_media_get_parsed_status(m_media);
 
         if (status == libvlc_media_parsed_status_done)
         {
@@ -26,100 +33,68 @@ bool video_player::wait_until_done()
             break;
         }
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        std::this_thread::sleep_for(std::chrono::milliseconds(ParsePollIntervalMs));
     }
 
     return done;
 }
 
-bool video_player::parse_media()
+bool VideoPlayer::parse_media()
 {
-    int status = libvlc_media_parse_with_options(
-        m_media,
-        libvlc_media_parse_local,
-        -1);
-
+    const int status = libvlc_media_parse_with_options(m_media, libvlc_media_parse_local, -1);
     return status != -1;
 }
 
-bool video_player::extract_video_information()
+bool VideoPlayer::extract_video_information()
 {
     if (!parse_media())
+    {
         return false;
+    }
 
     return wait_until_done();
 }
 
-bool video_player::read_video_metadata()
+bool VideoPlayer::read_video_metadata()
 {
     libvlc_media_track_t** track_list = nullptr;
-
-    unsigned track_count =
-        libvlc_media_tracks_get(m_media, &track_list);
-
+    const unsigned int track_count = libvlc_media_tracks_get(m_media, &track_list);
     bool found_video_track = false;
 
-    if (track_count == 0)
-        goto no_tracks_found;
-
-    for (unsigned i = 0; i < track_count; i++)
+    for (unsigned int i = 0; i < track_count; i++)
     {
-        if (track_list[i]->i_type == libvlc_track_video &&
-            track_list[i]->video != nullptr)
+        if (track_list[i]->i_type == libvlc_track_video && track_list[i]->video != nullptr)
         {
-            if (track_list[i]->video->i_width != 0 &&
-                track_list[i]->video->i_height != 0)
+            if (track_list[i]->video->i_width != 0 && track_list[i]->video->i_height != 0)
             {
-                m_video_width = track_list[i]->video->i_width;
-                m_video_height = track_list[i]->video->i_height;
-
+                m_video_width = static_cast<int>(track_list[i]->video->i_width);
+                m_video_height = static_cast<int>(track_list[i]->video->i_height);
                 found_video_track = true;
                 break;
             }
         }
     }
 
-no_tracks_found:
-
-    std::cout
-        << "Width = " << m_video_width
-        << " Height = " << m_video_height
-        << std::endl;
-
     libvlc_media_tracks_release(track_list, track_count);
-
     return found_video_track;
 }
 
-/* this was some tough shit
-* and I guess there are levels to this shit
-* sala eak function jisme functions pass hote hai and uppar se wo functions jo pass honge wo bhi ham hi batayenge
-* crazy stuff bruh
-*/
-void* video_player::lock_callback(void* opaque, void** planes) 
+void* VideoPlayer::lock_callback(void* opaque, void** planes)
 {
-    video_player* player = static_cast<video_player*>(opaque); 
-    planes[0] = player->m_pixel_buffer; 
-    std::cout << "lock called\n";
-    std::cout << "buffer = "
-        << static_cast<void*>(player->m_pixel_buffer)
-        << '\n';
-    return player; 
+    auto* player = static_cast<VideoPlayer*>(opaque);
+    planes[0] = player->m_pixel_buffer;
+    return player;
 }
 
-// this callback funtion is empty nothing to do here 
-void video_player::unlock_callback(void* opaque, void* picture, void* const* planes) 
-{ 
-    std::cout << "unlock called\n";
-}
-
-void video_player::display_callback(void* opaque, void* picture)
+void VideoPlayer::unlock_callback(void* /*opaque*/, void* /*picture*/, void* const* /*planes*/)
 {
-    std::cout << " display called\n ";
 }
 
+void VideoPlayer::display_callback(void* /*opaque*/, void* /*picture*/)
+{
+}
 
-video_player::~video_player()
+VideoPlayer::~VideoPlayer()
 {
     if (m_media_player)
     {
@@ -128,35 +103,33 @@ video_player::~video_player()
     }
 
     if (m_media)
+    {
         libvlc_media_release(m_media);
+    }
 
     if (m_instance)
-        libvlc_release(m_instance);
-
-    if (m_pixel_buffer)
     {
-        delete[] m_pixel_buffer;
-        m_pixel_buffer = nullptr;
+        libvlc_release(m_instance);
     }
+
+    delete[] m_pixel_buffer;
+    m_pixel_buffer = nullptr;
 }
 
-bool video_player::initialize()
+bool VideoPlayer::initialize()
 {
-    m_instance = libvlc_new(0, NULL);
-
+    m_instance = libvlc_new(0, nullptr);
     if (!m_instance)
     {
-        std::cerr << "Failed to create libvlc instance\n";
+        LOG_ERROR("Failed to create libvlc instance");
         return false;
     }
 
     return true;
 }
 
-
-void video_player::load_media(const std::string& media_path)
+void VideoPlayer::load_media(const std::string& media_path)
 {
-    // agar media player already exist karta hai toh use destroy kar do
     if (m_media_player)
     {
         libvlc_media_player_stop(m_media_player);
@@ -164,36 +137,34 @@ void video_player::load_media(const std::string& media_path)
         m_media_player = nullptr;
     }
 
-    // agar media ki details already exist karti hai toh unhe bhi destroy kar do
     if (m_media)
     {
         libvlc_media_release(m_media);
         m_media = nullptr;
     }
 
-    // media ki details naye se banao and store karo
     m_media = libvlc_media_new_path(m_instance, media_path.c_str());
     if (!m_media)
     {
-        std::cerr << "Failed to create media\n";
-        __debugbreak();
+        LOG_ERROR("Failed to create libvlc media for: " << media_path);
+        MY_ASSERT(false);
+        return;
     }
 
-    // extracting video information
     if (!extract_video_information())
     {
-        std::cerr << "Failed in extraction of video information. Please check!\n";
-        __debugbreak();
+        LOG_ERROR("Failed to extract video information for: " << media_path);
+        MY_ASSERT(false);
+        return;
     }
 
-    // reading video metadata
     if (!read_video_metadata())
     {
-        std::cerr << "Failed in reading video metadata. Please check!\n";
-        __debugbreak();
+        LOG_ERROR("Failed to read video metadata for: " << media_path);
+        MY_ASSERT(false);
+        return;
     }
 
-    // agar pehle se buffer allocated hai toh use free kar do
     if (m_pixel_buffer)
     {
         delete[] m_pixel_buffer;
@@ -201,55 +172,39 @@ void video_player::load_media(const std::string& media_path)
         m_buffer_size = 0;
     }
 
-    // naya pixel buffer allocate karo
-    m_buffer_size = m_video_width * m_video_height * 4;
+    m_buffer_size = static_cast<unsigned int>(m_video_width * m_video_height * RgbaBytesPerPixel);
     m_pixel_buffer = new unsigned char[m_buffer_size];
 
-    // media player create karo
     m_media_player = libvlc_media_player_new_from_media(m_media);
     if (!m_media_player)
     {
-        std::cerr << "Failed to create player\n";
-        m_media_player = nullptr;
-        __debugbreak();
+        LOG_ERROR("Failed to create libvlc media player");
+        MY_ASSERT(false);
+        return;
     }
 
-    std::cout << "buffer = "
-        << static_cast<void*>(m_pixel_buffer)
-        << '\n';
-
-    // callbacks register karo
     libvlc_video_set_callbacks(
         m_media_player,
         lock_callback,
         unlock_callback,
         display_callback,
-        this
-    );
+        this);
 
-    std::cout << "buffer = "
-        << static_cast<void*>(m_pixel_buffer)
-        << '\n';
-
-    std::cout << "buffer = "
-        << static_cast<void*>(m_pixel_buffer)
-        << '\n';
-
-    // VLC ko batao ki ham kis format ka buffer provide kar rahe hain
     libvlc_video_set_format(
         m_media_player,
         "RV32",
-        m_video_width,
-        m_video_height,
-        m_video_width * 4
-    );
+        static_cast<unsigned int>(m_video_width),
+        static_cast<unsigned int>(m_video_height),
+        static_cast<unsigned int>(m_video_width * RgbaBytesPerPixel));
 }
 
-
-bool video_player::play()
+bool VideoPlayer::play()
 {
-    int result =
-        libvlc_media_player_play(m_media_player);
+    if (!m_media_player)
+    {
+        return false;
+    }
 
+    const int result = libvlc_media_player_play(m_media_player);
     return result != -1;
 }

@@ -1,137 +1,125 @@
 #include "headers/shader.h"
-#include <filesystem>
+#include "headers/log.h"
 
-shader::shader(std::string filename)
+#include <fstream>
+#include <sstream>
+
+Shader::Shader(const std::string& filename)
 {
-	enum class shadertype
-	{
-		none = -1 , vertex = 0 , fragment = 1
-	};
-	
-	std::cout << "\nTrying to open: " << filename << std::endl;
+    enum class ShaderType
+    {
+        None = -1,
+        Vertex = 0,
+        Fragment = 1
+    };
 
-	std::ifstream     readdata(filename, std::ios::binary);
-	std::ifstream test("resources/shaders/default.shader");
-	std::string       readingline;
-	std::stringstream strings[2];
-	shadertype        khatka = shadertype::none;
+    std::ifstream readdata(filename, std::ios::binary);
+    if (!readdata.is_open())
+    {
+        LOG_ERROR("Failed to open shader file: " << filename);
+        MY_ASSERT(false);
+        return;
+    }
 
-	//working directory ka location
-	/*std::cout << std::filesystem::current_path() << std::endl;   TELLS WORKING DIRECTORY */
+    std::string readingline;
+    std::stringstream strings[2];
+    ShaderType current_type = ShaderType::None;
 
+    while (std::getline(readdata, readingline))
+    {
+        if (readingline.find("#shader") != std::string::npos)
+        {
+            if (readingline.find("vertex") != std::string::npos)
+            {
+                current_type = ShaderType::Vertex;
+            }
+            else if (readingline.find("fragment") != std::string::npos)
+            {
+                current_type = ShaderType::Fragment;
+            }
+        }
+        else if (current_type != ShaderType::None)
+        {
+            strings[static_cast<int>(current_type)] << readingline << '\n';
+        }
+    }
 
-	//checking if file opened or not
+    const std::string svertex = strings[0].str();
+    const char* vertex_src = svertex.c_str();
+    const std::string sfragment = strings[1].str();
+    const char* fragment_src = sfragment.c_str();
 
-	/*if (!readdata.is_open())									   FILE CHECKER
-	{
-		throw std::runtime_error("Failed to open shader file");
-	}*/
+    ids[0] = glCreateShader(GL_VERTEX_SHADER);
+    ids[1] = glCreateShader(GL_FRAGMENT_SHADER);
+    program_id = glCreateProgram();
 
-	/*if (test)                                                     FILE CHECKER
-		std::cout << "FOUND\n";
-	else
-		std::cout << "NOT FOUND\n";
+    GLcall(glShaderSource(ids[0], 1, &vertex_src, nullptr));
+    GLcall(glShaderSource(ids[1], 1, &fragment_src, nullptr));
 
+    int success = 0;
+    constexpr int InfoLogSize = 512;
+    char infoLog[InfoLogSize];
 
-	if (readdata.is_open())                                         FILE CHECKER
-		std::cout << "FILE OPENED SUCCESSFULLY\n";
-	else
-		std::cout << "FILE FAILED TO OPEN\n";*/
+    GLcall(glCompileShader(ids[0]));
+    glGetShaderiv(ids[0], GL_COMPILE_STATUS, &success);
+    if (!success)
+    {
+        glGetShaderInfoLog(ids[0], InfoLogSize, nullptr, infoLog);
+        LOG_ERROR("Vertex shader compilation failed (" << filename << "):\n" << infoLog);
+        MY_ASSERT(false);
+    }
 
-	while (std::getline(readdata, readingline))
-	{
-		if (readingline.find("#shader") != std::string::npos)
-		{
-			if (readingline.find("vertex") != std::string::npos)
-				khatka = shadertype::vertex;
-			else if (readingline.find("fragment") != std::string::npos)
-				khatka = shadertype::fragment;
-		}
-		else if (khatka != shadertype::none)
-			strings[(int)khatka] << readingline << "\n";
-	}
-	std::string svertex = strings[0].str();
-	const char*  vertex = svertex.c_str();
+    GLcall(glCompileShader(ids[1]));
+    glGetShaderiv(ids[1], GL_COMPILE_STATUS, &success);
+    if (!success)
+    {
+        glGetShaderInfoLog(ids[1], InfoLogSize, nullptr, infoLog);
+        LOG_ERROR("Fragment shader compilation failed (" << filename << "):\n" << infoLog);
+        MY_ASSERT(false);
+    }
 
-	std::string sfragment = strings[1].str();
-	const char*  fragment = sfragment.c_str();
+    GLcall(glAttachShader(program_id, ids[0]));
+    GLcall(glAttachShader(program_id, ids[1]));
+    GLcall(glLinkProgram(program_id));
 
-	ids[0]     = glCreateShader(GL_VERTEX_SHADER);
-	ids[1]     = glCreateShader(GL_FRAGMENT_SHADER);
-	program_id = glCreateProgram();
-	GLcall(glShaderSource(ids[0], 1, &vertex , NULL));
-	GLcall(glShaderSource(ids[1], 1, &fragment, NULL));
-	GLcall(glCompileShader(ids[0]));
-	int success;
-	char infoLog[512];
+    glGetProgramiv(program_id, GL_LINK_STATUS, &success);
+    if (!success)
+    {
+        glGetProgramInfoLog(program_id, InfoLogSize, nullptr, infoLog);
+        LOG_ERROR("Shader program link failed (" << filename << "):\n" << infoLog);
+        MY_ASSERT(false);
+    }
 
-	glGetShaderiv(ids[0], GL_COMPILE_STATUS, &success);                //SHADER CHECKER
-	if (!success)
-	{
-		glGetShaderInfoLog(ids[0], 512, NULL, infoLog);
-		std::cout << "Vertex Shader :\n" << infoLog << std::endl;
-		__debugbreak();
-	}
-	GLcall(glCompileShader(ids[1]));
-	glGetShaderiv(ids[1], GL_COMPILE_STATUS, &success);               //SHADER CHECKER
-	if (!success)
-	{
-		glGetShaderInfoLog(ids[1], 512, NULL, infoLog);
-		std::cout << "Fragment Shader :\n" << infoLog << std::endl;
-		__debugbreak();
-	}
-	GLcall(glAttachShader(program_id, ids[0]));
-	GLcall(glAttachShader(program_id, ids[1]));
-	GLcall(glLinkProgram(program_id));
-	glGetProgramiv(program_id, GL_LINK_STATUS, &success);
-	if (!success)
-	{
-		glGetProgramInfoLog(program_id, 512, NULL, infoLog);
-		std::cout << "Program Link Error:\n" << infoLog << std::endl;
-		__debugbreak();
-	}
-	GLcall(glDeleteShader(ids[0]));
-	GLcall(glDeleteShader(ids[1]));
-
-	//checking if shader compiled properly
-	
-
-	
-
-
-
-	//checking if program linked properly                        LINKER CHECKER
-	
-
+    GLcall(glDeleteShader(ids[0]));
+    GLcall(glDeleteShader(ids[1]));
 }
 
-void shader::use()
+void Shader::use()
 {
-	GLcall(glUseProgram(program_id));
+    GLcall(glUseProgram(program_id));
 }
 
-void shader::setsampler(std::string name , int data)
+void Shader::setsampler(const std::string& name, int data)
 {
-	const char* sampler  = name.c_str();
-	unsigned int address = glGetUniformLocation(program_id, sampler);
-	GLcall(glUniform1i(address, data));
+    const int address = glGetUniformLocation(program_id, name.c_str());
+    GLcall(glUniform1i(address, data));
 }
 
-void shader::setsamplermatrix(std::string name_of_matrix , glm::mat4& matrix)
+void Shader::setsamplermatrix(const std::string& name_of_matrix, glm::mat4& matrix)
 {
-	use();
-	unsigned int address = glGetUniformLocation(program_id, name_of_matrix.c_str());
-	GLcall(glUniformMatrix4fv(address, 1, GL_FALSE, &matrix[0][0]));
+    use();
+    const int address = glGetUniformLocation(program_id, name_of_matrix.c_str());
+    GLcall(glUniformMatrix4fv(address, 1, GL_FALSE, &matrix[0][0]));
 }
 
-void shader::setsamplerarray(std::string name_of_matrix,int no_of_indices, int* data)
+void Shader::setsamplerarray(const std::string& name_of_matrix, int no_of_indices, int* data)
 {
-	use();
-	unsigned int address = glGetUniformLocation(program_id, name_of_matrix.c_str());
-	GLcall(glUniform1iv(address, no_of_indices,  data));
+    use();
+    const int address = glGetUniformLocation(program_id, name_of_matrix.c_str());
+    GLcall(glUniform1iv(address, no_of_indices, data));
 }
 
-shader::~shader()
+Shader::~Shader()
 {
-	GLcall(glDeleteProgram(program_id));
+    GLcall(glDeleteProgram(program_id));
 }
