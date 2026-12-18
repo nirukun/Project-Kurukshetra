@@ -1,18 +1,19 @@
 #pragma once
-#include <glm/glm.hpp>  // GLM library ke saare core types (vec2, vec3, mat4) ke liye
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
-#include "texture.h"
-class animation;
-class subtexture 
+
+#include <glm/glm.hpp>
+
+class Subtexture
 {
 private:
-	glm::vec4 coordinates;
+    glm::vec4 coordinates;
 
 public:
+    Subtexture(glm::vec4 coordinate = { 0.0f, 0.0f, 0.0f, 0.0f })
+        : coordinates(coordinate)
+    {
+    }
 
-	subtexture(glm::vec4 coordinate = { 0.0f,0.0f,0.0f,0.0f }) : coordinates(coordinate) {}
-	void set_coordinates(glm::vec4 coordinates);
-	glm::vec4 texturecoordinates(glm::vec2 indices, float tile_width, float tile_height, float sheetheight, float sheetwidth);
-	glm::vec4 const get_coordinates() { return coordinates; }
+    void set_coordinates(glm::vec4 coords);
+    glm::vec4 texturecoordinates(glm::vec2 indices, float tile_width, float tile_height, float sheetwidth, float sheetheight);
+    glm::vec4 get_coordinates() const { return coordinates; }
 };

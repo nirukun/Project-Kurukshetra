@@ -1,64 +1,74 @@
 #include "headers/window.h"
-window::window(int width, int height,  const char* name, int major, int minor)
+#include "headers/error.h"
+#include "headers/log.h"
+
+Window::Window(int width, int height, const char* name, int major, int minor)
+    : name(name), major(major), minor(minor), height(height), width(width)
 {
-	glfwInit();
-	this->height = height;
-	this->width = width;
-	this->name = name;
-	this->major = major;
-	this->minor = minor;
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, major);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, minor);
-	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-	myWindow = glfwCreateWindow(width, height , name, NULL, NULL);
-	glfwMakeContextCurrent(myWindow);
-	if (glfwGetCurrentContext() == nullptr) {
-		std::cout << "CRITICAL ERROR: No OpenGL Context!" << std::endl;
-		__debugbreak();
-	}
-	gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
-	glViewport(0, 0, width, height);
-	IMGUI_CHECKVERSION();
-	ImGui::CreateContext();
-	ImGuiIO& io = ImGui::GetIO(); (void)io;
-	ImGui::StyleColorsDark();
-	ImGui_ImplGlfw_InitForOpenGL(myWindow , true);
-	ImGui_ImplOpenGL3_Init("#version 330");
+    glfwInit();
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, major);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, minor);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
+    myWindow = glfwCreateWindow(width, height, name, nullptr, nullptr);
+    glfwMakeContextCurrent(myWindow);
+    if (glfwGetCurrentContext() == nullptr)
+    {
+        LOG_ERROR("Failed to create OpenGL context");
+        MY_ASSERT(false);
+        return;
+    }
+
+    gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress));
+    glViewport(0, 0, width, height);
+
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO();
+    (void)io;
+    ImGui::StyleColorsDark();
+    ImGui_ImplGlfw_InitForOpenGL(myWindow, true);
+    ImGui_ImplOpenGL3_Init("#version 330");
 }
 
-void window::context()
+Window::~Window()
 {
-	glfwMakeContextCurrent(myWindow);
+    glfwTerminate();
 }
 
-bool window::iswindowclose()
+void Window::context()
 {
-	return glfwWindowShouldClose(myWindow);
+    glfwMakeContextCurrent(myWindow);
 }
 
-void window::swapbuffer()
+bool Window::iswindowclose() const
 {
-	ImGui::Render();
-	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-	glfwSwapBuffers(myWindow);
+    return glfwWindowShouldClose(myWindow) != 0;
 }
 
-bool window::checkwindow()
+void Window::swapbuffer()
 {
-	if (!myWindow)
-	{
-		std::cout << "couldn't open window.";
-		glfwTerminate();
-		return false;
-	}
-	else return true;
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    glfwSwapBuffers(myWindow);
 }
 
-void window::setcolors(float r, float g, float b, float a)
+bool Window::checkwindow()
 {
-	glClearColor(r, g, b, a);
-	glClear(GL_COLOR_BUFFER_BIT);
-	ImGui_ImplOpenGL3_NewFrame();
-	ImGui_ImplGlfw_NewFrame();
-	ImGui::NewFrame();
+    if (!myWindow)
+    {
+        LOG_ERROR("Failed to open GLFW window");
+        glfwTerminate();
+        return false;
+    }
+    return true;
+}
+
+void Window::setcolors(float r, float g, float b, float a)
+{
+    glClearColor(r, g, b, a);
+    glClear(GL_COLOR_BUFFER_BIT);
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
 }

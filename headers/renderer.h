@@ -1,111 +1,83 @@
 #pragma once
+
+#include <glm/glm.hpp>
+
+#include <cstddef>
+#include <string>
+
 #include "animation.h"
 #include "camera.h"
-//#include "../to be tested/character.h"
-#include "../to be tested/Character.h"
-#include "../to be tested/box.h"
 #include "common.h"
 #include "error.h"
-#include "IBO.h"
+#include "ibo.h"
 #include "shader.h"
 #include "subtexture.h"
 #include "texture.h"
-#include "VAO.h"
-#include "VBO.h"
+#include "vao.h"
+#include "vbo.h"
 #include "window.h"
-#include <iostream>
-#include <array>
-#include <string>
-#include <vector>
-using namespace std;
-class renderer2D
+
+class Renderer2D
 {
 private:
-	//hamare engine ki limit
-	static const size_t       MaxQuadCount    = 1000            ;  // 1000 Squares draw kar paayega
-	static const size_t       MaxVertexCount  = MaxQuadCount * 4;  // 4000 Vertices honge 1000 squares ke
-	static const size_t       MaxIndexCount   = MaxQuadCount * 6;  // 6000 Indices honge 1000 squares ke
-	static const size_t       MaxTextureSlots = 32              ;  // maximum amount of textureslots
-	glm::mat4                 viewprojectionmatrix				;
+    static constexpr std::size_t MaxQuadCount = 1000;
+    static constexpr std::size_t MaxVertexCount = MaxQuadCount * 4;
+    static constexpr std::size_t MaxIndexCount = MaxQuadCount * 6;
+    static constexpr std::size_t MaxTextureSlots = 32;
+    static constexpr int FloatsPerVertex = 9;
 
-	//saare important things ke heap mai objects bana ke unke addresses store kar lenge
-	camera*                    m_camera        =   nullptr							;
-	ibo*                       m_ibo           =   nullptr							;
-	shader*                    m_shader        =   nullptr							;
-	vao*                       m_vao	       =   nullptr							;
-	vbo*                       m_vbo	       =   nullptr							;
-	window*                    m_window        =   nullptr							;
-	vertex*                    m_buffer_base   =   new vertex[4000]					;
-	vertex*                    m_buffer_ptr    =   m_buffer_base					;
-	unsigned int*              m_ibo_buffer    =   new unsigned int[6000]			;
-	int						   texture_counter =   1								;
-	//subtexture*				   m_subtexture	  [32]								;
-	texture*                   m_texture	  [32]									;
-	int						   m_texture_slot [32]									;
-	glm::vec4                  m_boxes[MaxVertexCount]								;
+    glm::mat4 viewprojectionmatrix{ 1.0f };
 
-	unsigned int               white_texture										;
-	vector<Box>                m_wall_vector										;
-	int						   m_width, m_height									;
-	bool					   bheem_values = false , duryodhan_values = false		;
-	
+    Camera* m_camera = nullptr;
+    Ibo* m_ibo = nullptr;
+    Shader* m_shader = nullptr;
+    Vao* m_vao = nullptr;
+    Vbo* m_vbo = nullptr;
+    Window* m_window = nullptr;
 
-	enum debug_boxes
-	{
-		hurt = 0 , hit = 1 , wall = 2
-	};
+    Vertex* m_buffer_base = new Vertex[MaxVertexCount];
+    Vertex* m_buffer_ptr = m_buffer_base;
+    unsigned int* m_ibo_buffer = new unsigned int[MaxIndexCount];
 
-	//    TESTING RANDOM THINGS
+    int texture_counter = 1;
+    Texture* m_texture[MaxTextureSlots]{};
+    int m_texture_slot[MaxTextureSlots]{};
 
-	//===================  TESTING THIS ============================//
-	unsigned int raw_vbo_id;
-	//===================  TESTING THIS ============================//
+    int m_width = 0;
+    int m_height = 0;
 
-	//    PRIVATE FUNCTIONS
-	void start_batch();
-	void set_wall_coordinates(glm::vec2 coordinates);
+    void start_batch();
+
 public:
+    Renderer2D(int width, int height, const char* name);
+    ~Renderer2D();
 
-	renderer2D(int width, int height , const char* name);
+    void set_shader(const std::string& name_of_the_shader);
+    void set_shader(const std::string& name_of_the_shader, int fragment_shader_sampler_count);
+    void set_texture(const std::string& name_of_the_texture);
+    void set_texture(int width, int height);
+    void update_texure(const unsigned char* data, int slot);
+    void set_colors(float r, float g, float b, float a) { m_window->setcolors(r, g, b, a); }
+    void set_sampler_array(const std::string& name_of_sampler);
+    inline void set_sampler(const std::string& name_of_uniform, int sampler_count, int* sampler_array);
+    void set_backgroud(float texture_slot);
 
-	//setters
-	void set_shader			(string name_of_the_shader);
-	void set_shader			(string name_of_the_shader , int fragment_shader_sampler_count);
-	void set_texture		(string name_of_the_texture );
-	void set_texture		(int width, int height);
-	void update_texure		(const unsigned char* data , int slot);
-	void set_walls			(glm::vec2 left_bottom_corner, glm::vec2 width_and_height, glm::vec4 r_g_b_values , glm::vec2 texture_indices , float texture_no);
-	void set_colors			(float r, float g, float b, float a) { m_window->setcolors(r, g, b, a); }
-	void set_sampler_array	(std::string name_of_sampler);
-	inline void set_sampler		(string name_of_uniform, int sampler_count , int* sampler_array);
-	void set_backgroud		(float texture_slot);
-	//getters
-	texture* get_texture_address(int slot) { return m_texture[slot]; }
+    Texture* get_texture_address(int slot) { return m_texture[slot]; }
 
-	void update_camera(glm:: vec3 position);
-	void Begin_Scene	(int texture_slot);
-	void draw_quad		(glm::vec2 left_bottom_corner, glm::vec2 right_top_corner, glm::vec4 r_g_b_values , glm::vec2 texture_indices , int texture_no);// vertex* structure_batao);
-	void draw_quad		(glm::vec2 left_bottom_corner, glm::vec2 right_top_corner, glm::vec4 r_g_b_values, glm::vec4 texture_coordinates  , int texture_no );
-	void draw_quad		(BoxCharacter character_details , debug_boxes type_of_box);
-	void set_camera();
-	void End_Scene();
-	void Flush();
-	void vsync(int true_or_false)           {  glfwSwapInterval(true_or_false); }
-	bool		is_window_closed()		const	{ return m_window->iswindowclose(); }
-	GLFWwindow* window_address()		const	{ return m_window->windowadd();		}
-	~renderer2D();
+    void update_camera(glm::vec3 position);
+    void Begin_Scene(int texture_slot);
+    void draw_quad(glm::vec2 left_bottom_corner, glm::vec2 right_top_corner, glm::vec4 r_g_b_values, glm::vec4 texture_coordinates, int texture_no);
+    void draw_quad(glm::vec2 left_bottom_corner, glm::vec2 right_top_corner, glm::vec3 r_g_b_values, Vertex* structure_batao);
+    void set_camera();
+    void End_Scene();
+    void Flush();
 
-	//temporary functions
-	void draw_quad(glm::vec2 left_bottom_corner, glm::vec2 right_top_corner, glm::vec3 r_g_b_values, vertex *structure_batao);
-	void bindvao() { m_vao->bind(); };
-	void bind_texture(int slot) { m_texture[slot]->bind(); }
-	void bind_shader() { m_shader->use(); }
-	void fill_vbo_data(glm::vec2 left_bottom_corner, glm::vec2 right_top_corner, glm::vec4 r_g_b_values, glm::vec4 texture_indices, int texture_no);
-	void new_frame();
+    void vsync(int enabled) { glfwSwapInterval(enabled); }
+    bool is_window_closed() const { return m_window->iswindowclose(); }
+    GLFWwindow* window_address() const { return m_window->windowadd(); }
+
+    void bindvao() { m_vao->bind(); }
+    void bind_texture(int slot) { m_texture[slot]->bind(); }
+    void bind_shader() { m_shader->use(); }
+    void fill_vbo_data(glm::vec2 left_bottom_corner, glm::vec2 right_top_corner, glm::vec4 r_g_b_values, glm::vec4 texture_coordinates, int texture_no);
 };
-	/*void set_walls(glm::vec2 left_wall_lower_bottom , glm::vec2 left_wall_upper_top , glm::vec2 right_wall_lower_bottom , glm::vec2 right_wall_upper_top );
-	void set_ground(glm::vec2 ground_botttom_left_corner, glm::vec2 ground_top_right_corner);
-	void processinput();*/
-	//void setuniform(string name_of_uniform  ,  float* data);
-	//void swap_buffers();
-	//void add_texture(string name_of_the_texture);
