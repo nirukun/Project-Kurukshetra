@@ -10,7 +10,7 @@ Built by **Team Pandavas**.
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://visualstudio.microsoft.com/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-[🎬 Concept Video](https://drive.google.com/file/d/1CzvijTEKYQGY949oTIS4v7svZtB4XyX8/view) · [🗺️ Battle Workflow (Figma)](https://www.figma.com/board/HcI4pRGhII7WNCVHQyvofm/Flow-Chart-Template--Copy-?node-id=11303-850&t=mwWutGbba6qjLqWn-4) · [🤝 Contributing](CONTRIBUTING.md) · [📋 Release Notes](RELEASE-NOTES.md)
+[📐 Design Theory (PDF)](https://drive.google.com/file/d/1CzvijTEKYQGY949oTIS4v7svZtB4XyX8/view) · [🗺️ Battle Workflow (Figma)](https://www.figma.com/board/HcI4pRGhII7WNCVHQyvofm/Flow-Chart-Template--Copy-?node-id=11303-850&t=mwWutGbba6qjLqWn-4) · [🤝 Contributing](CONTRIBUTING.md) · [📋 Release Notes](RELEASE-NOTES.md)
 
 </div>
 
